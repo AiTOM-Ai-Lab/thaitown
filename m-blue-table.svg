@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 464" width="1040" height="928">
+<defs>
+ <radialGradient id="azure" cx="32%" cy="18%" r="88%">
+ <stop stop-color="#4195ff"/><stop offset=".30" stop-color="#0e61ff"/><stop offset=".68" stop-color="#003efd"/><stop offset=".9" stop-color="#002fd9"/><stop offset="1" stop-color="#0322b7"/>
+ </radialGradient>
+ <linearGradient id="light" x1="0" x2=".82" y1="0" y2="1">
+ <stop stop-color="#effbff"/><stop offset=".37" stop-color="#c2eaff"/><stop offset=".57" stop-color="#2f7eff"/><stop offset="1" stop-color="#a2d2ff"/>
+ </linearGradient>
+ <radialGradient id="porcelain" cx=".30" cy=".26" r=".83"><stop stop-color="#227cff"/><stop offset=".72" stop-color="#003afa"/><stop offset=".98" stop-color="#004dfb"/><stop offset="1" stop-color="#165fff"/></radialGradient>
+ <linearGradient id="stick" x1=".5" x2=".5" y1="0" y2="1"><stop stop-color="#a5c6fc"/><stop offset=".4" stop-color="white"/><stop offset=".8" stop-color="#f1f7ff"/><stop offset="1" stop-color="#c1d7ff"/></linearGradient>
+ <clipPath id="disc"><circle cx="357" cy="194" r="236"/></clipPath>
+</defs>
+<circle cx="357" cy="194" r="236" fill="url(#azure)"/>
+<circle cx="357" cy="194" r="232" fill="none" stroke="url(#light)" stroke-width=".85" opacity=".62"/>
+<circle cx="357" cy="194" r="179" fill="url(#porcelain)" stroke="url(#light)" stroke-width=".9" stroke-opacity=".6"/>
+<g clip-path="url(#disc)">
+<g transform="translate(280 250) rotate(-37)">
+<path d="M0,8 L392,0 L392,14 L0,12Z M-5,30 L392,30 L392,43 L-5,34Z" fill="#00115c" opacity=".19"/>
+<path d="M0,0 L392,-7 L392,6 L0,4Z M-5,22 L392,23 L392,36 L-5,26Z" fill="url(#stick)"/>
+</g></g>
+</svg>

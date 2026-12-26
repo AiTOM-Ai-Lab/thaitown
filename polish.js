@@ -65,7 +65,7 @@
   function apply(){
     if (applied.length) return;
     for (const p of KEEP) wrapPhrase(p);
-    trimPairs();
+    // 不再壓縮相鄰標點，停止 tp-trim。
   }
   function unwrap(){
     for (const sp of applied) {

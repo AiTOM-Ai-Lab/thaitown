@@ -165,21 +165,43 @@ window.__redesign = function(){
   let saved = null;
   const PROPS = ['white-space', 'word-break', 'line-break', 'overflow-wrap', 'min-width'];
   const depth = el => { let d = 0; while ((el = el.parentElement)) d++; return d; };
+  // 合併相鄰文字節點，但不丟棄節點：被併入的節點先取出保存，還原時放回原位並還原文字。
+  function merge(parent){
+    let n = parent.firstChild;
+    while (n) {
+      const nx = n.nextSibling;
+      if (n.nodeType === 3 && nx && nx.nodeType === 3) {
+        saved.merges.push([n, n.data, nx, nx.data]);
+        n.data = n.data + nx.data;
+        parent.removeChild(nx);
+        continue;
+      }
+      n = nx;
+    }
+  }
   function before(){
     if (saved) return;
-    saved = { wbr: [], spans: [], styles: [] };
+    saved = { wbr: [], spans: [], styles: [], merges: [], parents: new Set() };
     for (const w of [...document.querySelectorAll('wbr')]) {
-      saved.wbr.push([w, w.parentNode, w.nextSibling]);
+      const parent = w.parentNode;
+      saved.wbr.push([w, parent, w.nextSibling]);
       w.remove();
+      saved.parents.add(parent);
     }
     const spans = [...document.querySelectorAll('span.rd-nw, span.rd-lead, span.rd-num')].sort((a, b) => depth(b) - depth(a));
     for (const sp of spans) {
       const parent = sp.parentNode; if (!parent) continue;
+      const mark = sp.nextSibling;
       const kids = [...sp.childNodes];
       for (const k of kids) parent.insertBefore(k, sp);
-      saved.spans.push([sp, parent, sp.nextSibling, kids]);
+      saved.spans.push([sp, parent, mark, kids]);
       sp.remove();
-      parent.normalize();
+      saved.parents.add(parent);
+    }
+    for (const parent of saved.parents) merge(parent);
+    for (const el of document.querySelectorAll('[data-rd-d1],[data-rd-d2],[data-rd-lead],[data-rd-num],[data-rd-nowrap]')) {
+      saved.styles.push([el, null, [...el.attributes].map(a => [a.name, a.value])]);
+      for (const a of [...el.attributes]) if (a.name.startsWith('data-rd-')) el.removeAttribute(a.name);
     }
     for (const el of document.querySelectorAll('[style]')) {
       const hit = PROPS.filter(p => el.style.getPropertyValue(p));
@@ -192,22 +214,28 @@ window.__redesign = function(){
       if (!el.getAttribute('style')) el.removeAttribute('style');
       saved.styles.push(rec);
     }
-    for (const el of document.querySelectorAll('[data-rd-d1],[data-rd-d2],[data-rd-lead],[data-rd-num],[data-rd-nowrap]')) {
-      saved.styles.push([el, null, [...el.attributes].filter(a => a.name.startsWith('data-rd-')).map(a => [a.name, a.value])]);
-      for (const a of [...el.attributes]) if (a.name.startsWith('data-rd-')) el.removeAttribute(a.name);
-    }
   }
   function after(){
     if (!saved) return;
     for (const [el, props, attrs] of saved.styles) {
       if (props) for (const [p, v, pr] of props) el.style.setProperty(p, v, pr);
-      if (attrs) for (const [n, v] of attrs) el.setAttribute(n, v);
+      if (attrs) {
+        for (const at of [...el.attributes]) el.removeAttribute(at.name);
+        for (const [n, v] of attrs) el.setAttribute(n, v);
+      }
     }
-    for (const [sp, parent, next, kids] of [...saved.spans].reverse()) {
-      parent.insertBefore(sp, next && next.parentNode === parent ? next : null);
+    for (const [n, nd, nx, nxd] of [...saved.merges].reverse()) {
+      n.data = nd;
+      nx.data = nxd;
+      n.parentNode.insertBefore(nx, n.nextSibling);
+    }
+    for (const [sp, parent, mark, kids] of [...saved.spans].reverse()) {
+      parent.insertBefore(sp, mark && mark.parentNode === parent ? mark : null);
       for (const k of kids) sp.appendChild(k);
     }
-    for (const [w, parent, next] of saved.wbr) parent.insertBefore(w, next && next.parentNode === parent ? next : null);
+    for (const [w, parent, mark] of saved.wbr) {
+      parent.insertBefore(w, mark && mark.parentNode === parent ? mark : null);
+    }
     saved = null;
   }
   window.addEventListener('beforeprint', before);

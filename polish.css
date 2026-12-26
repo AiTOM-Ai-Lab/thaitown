@@ -1,0 +1,12 @@
+/* polish.css｜文字與標點優化（只在螢幕載入：media="screen"；列印維持 7539b27 原樣） */
+
+/* P-01｜IP Notice 旁的小箭頭：螢幕上不顯示，連結本身保留 */
+.tp-arrow { display: none !important; }
+
+/* P-02｜字級忽大忽小：原站 .walltop span、.reelgate span 的字級規則誤套到重排加上的 span，改為繼承所在文字的字級 */
+main span.rd-nw, main span.rd-lead, main span.rd-num { font-size: inherit !important; letter-spacing: inherit !important; }
+
+/* P-03｜CEO 12/26 16:12：相鄰標點不要擠壓。不使用 halt／palt／text-spacing-trim，標點維持正常全形寬度。 */
+
+/* P-04｜詞不被拆行 */
+.tp-keep { white-space: nowrap; }

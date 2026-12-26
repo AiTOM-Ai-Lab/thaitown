@@ -37,7 +37,7 @@ window.__rdD1 = function(){
       const frag=document.createDocumentFragment(); let q=0;
       while(q<t.length){ let r=q; while(r+1<t.length && mark[r+1]===mark[q]) r++;
         const seg=t.slice(q,r+1);
-        if (mark[q]) { const sp=document.createElement('span'); sp.style.whiteSpace='nowrap'; sp.textContent=seg; frag.appendChild(sp);} else frag.appendChild(document.createTextNode(seg));
+        if (mark[q]) { const sp=document.createElement('span'); sp.style.whiteSpace='nowrap'; sp.classList.add('rd-nw'); sp.textContent=seg; frag.appendChild(sp);} else frag.appendChild(document.createTextNode(seg));
         q=r+1; }
       tn.parentNode.replaceChild(frag, tn);
     }
@@ -65,7 +65,7 @@ window.__rdD1 = function(){
         }
       }
       const frag=document.createDocumentFragment();
-      for (const g of groups) { if(!g.text) continue; if(g.g){ const sp=document.createElement('span'); sp.style.whiteSpace='nowrap'; sp.textContent=g.text; frag.appendChild(sp);} else frag.appendChild(document.createTextNode(g.text)); }
+      for (const g of groups) { if(!g.text) continue; if(g.g){ const sp=document.createElement('span'); sp.style.whiteSpace='nowrap'; sp.classList.add('rd-nw'); sp.textContent=g.text; frag.appendChild(sp);} else frag.appendChild(document.createTextNode(g.text)); }
       tn.parentNode.replaceChild(frag, tn);
     }
     el.style.wordBreak='keep-all'; el.style.lineBreak='strict'; el.style.overflowWrap='break-word'; el.style.minWidth='0';
@@ -105,7 +105,7 @@ window.__redesign = function(){
     const w=document.createTreeWalker(eb, NodeFilter.SHOW_TEXT); let n;
     while((n=w.nextNode())){
       const i=n.textContent.indexOf('三版擇一');
-      if(i>=0){ const r=document.createRange(); r.setStart(n,i); r.setEnd(n,n.textContent.length); const s=document.createElement('span'); s.style.whiteSpace='nowrap'; r.surroundContents(s); break; }
+      if(i>=0){ const r=document.createRange(); r.setStart(n,i); r.setEnd(n,n.textContent.length); const s=document.createElement('span'); s.style.whiteSpace='nowrap'; s.classList.add('rd-nw'); r.surroundContents(s); break; }
     }
     eb.dataset.rdNowrap='1';
   }
@@ -139,7 +139,7 @@ window.__redesign = function(){
     if (tail.nodeType===1 && tail.classList.contains('rd-num')) inner = tail;
     else if (tail.nodeType===1 && tail.firstChild && tail.firstChild.nodeType===1 && tail.firstChild.classList.contains('rd-num')) inner = tail.firstChild;
     if (!inner) continue;
-    const host=document.createElement('span'); host.style.whiteSpace='nowrap';
+    const host=document.createElement('span'); host.style.whiteSpace='nowrap'; host.classList.add('rd-nw');
     sp.parentNode.insertBefore(host, sp);
     host.appendChild(sp); host.appendChild(nx); host.appendChild(inner);
   }
@@ -152,10 +152,69 @@ window.__redesign = function(){
     if (nx.textContent.replace(/\s/g,'').length<=6) { nx.appendChild(document.createTextNode(m)); after.textContent = after.textContent.slice(m.length); continue; }
     if (!last || last.nodeType!==3 || last.textContent.trim().length<2) continue;
     const t = last.textContent; const cut = t.length-2;
-    const host=document.createElement('span'); host.style.whiteSpace='nowrap';
+    const host=document.createElement('span'); host.style.whiteSpace='nowrap'; host.classList.add('rd-nw');
     host.textContent = t.slice(cut) + m;
     last.textContent = t.slice(0, cut);
     nx.parentNode.insertBefore(host, nx.nextSibling);
     after.textContent = after.textContent.slice(m.length);
   }
 };
+
+// RD-07｜列印維持 7539b27 原樣：列印前暫時拿掉 redesign.js 加上的 <wbr>、span 包裝與行內樣式，列印後原樣還原。螢幕畫面不受影響。
+(function(){
+  let saved = null;
+  const PROPS = ['white-space', 'word-break', 'line-break', 'overflow-wrap', 'min-width'];
+  const depth = el => { let d = 0; while ((el = el.parentElement)) d++; return d; };
+  function before(){
+    if (saved) return;
+    saved = { wbr: [], spans: [], styles: [] };
+    for (const w of [...document.querySelectorAll('wbr')]) {
+      saved.wbr.push([w, w.parentNode, w.nextSibling]);
+      w.remove();
+    }
+    const spans = [...document.querySelectorAll('span.rd-nw, span.rd-lead, span.rd-num')].sort((a, b) => depth(b) - depth(a));
+    for (const sp of spans) {
+      const parent = sp.parentNode; if (!parent) continue;
+      const kids = [...sp.childNodes];
+      for (const k of kids) parent.insertBefore(k, sp);
+      saved.spans.push([sp, parent, sp.nextSibling, kids]);
+      sp.remove();
+      parent.normalize();
+    }
+    for (const el of document.querySelectorAll('[style]')) {
+      const hit = PROPS.filter(p => el.style.getPropertyValue(p));
+      if (!hit.length) continue;
+      const rec = [el, []];
+      for (const p of hit) {
+        rec[1].push([p, el.style.getPropertyValue(p), el.style.getPropertyPriority(p)]);
+        el.style.removeProperty(p);
+      }
+      if (!el.getAttribute('style')) el.removeAttribute('style');
+      saved.styles.push(rec);
+    }
+    for (const el of document.querySelectorAll('[data-rd-d1],[data-rd-d2],[data-rd-lead],[data-rd-num],[data-rd-nowrap]')) {
+      saved.styles.push([el, null, [...el.attributes].filter(a => a.name.startsWith('data-rd-')).map(a => [a.name, a.value])]);
+      for (const a of [...el.attributes]) if (a.name.startsWith('data-rd-')) el.removeAttribute(a.name);
+    }
+  }
+  function after(){
+    if (!saved) return;
+    for (const [el, props, attrs] of saved.styles) {
+      if (props) for (const [p, v, pr] of props) el.style.setProperty(p, v, pr);
+      if (attrs) for (const [n, v] of attrs) el.setAttribute(n, v);
+    }
+    for (const [sp, parent, next, kids] of [...saved.spans].reverse()) {
+      parent.insertBefore(sp, next && next.parentNode === parent ? next : null);
+      for (const k of kids) sp.appendChild(k);
+    }
+    for (const [w, parent, next] of saved.wbr) parent.insertBefore(w, next && next.parentNode === parent ? next : null);
+    saved = null;
+  }
+  window.addEventListener('beforeprint', before);
+  window.addEventListener('afterprint', after);
+  if (window.matchMedia) {
+    const mq = window.matchMedia('print');
+    const onChange = e => { if (e.matches) before(); else after(); };
+    if (mq.addEventListener) mq.addEventListener('change', onChange); else if (mq.addListener) mq.addListener(onChange);
+  }
+})();

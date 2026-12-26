@@ -1,0 +1,176 @@
+/* redesign.css — 瓦城提案網站整份版面優化 Loop 5 最終版
+   套用：在原站 CSS 之後載入本檔，並在頁面載入後執行 redesign.js 的 window.__redesign()。
+   標記說明見 MARKUP_NOTES.md。第 26 頁版權聲明不在調整範圍。 */
+/* Loop 1｜基礎系統：併入 D1–D4、統一左右邊距、統一字級層級 */
+/* D2 */
+@media screen and (max-aspect-ratio:11/10){ #p20 .eyebrow{word-break:keep-all} #p20 .num{white-space:nowrap;align-self:flex-start} }
+/* D3 手機觸控高度 */
+@media screen and (max-aspect-ratio:11/10){
+  main button.n16, main button.Klink, main button.alternative, main button.quick15, main .tools15 button, main a.qpdf, main #p24 .qfoot button, main #p25 button, main #p27 a:not(.ipEnd),
+  main button.cta, main button.toedit, main button.gridzoom, main [data-switch15] button, main #p24 .qphone button, main .line16 button, main #p12 button {
+    min-height:44px !important; display:inline-flex !important; align-items:center !important;
+  }
+  main [data-switch15] button { justify-content:center !important; }
+}
+/* D4 季表對比 */
+#p24 .qchart .bk:not(.b0):not(.b1):not(.b2):not(.b3):not(.b4){ color:#6b5a4d !important; }
+
+/* 手機：左右邊距統一 20px；上下留白節奏 */
+@media screen and (max-aspect-ratio:11/10){
+  main > section:not(#p26) > article { --gx: 20px; }
+  #p2 > article.wall, #p6 > article, #p7 > article, #p8 > article, #p9 > article, #p13 > article, #p20 > article.wall { padding-left:20px !important; padding-right:20px !important; }
+  /* 字級層級：H2 內容頁 28px、圖牆/系列頁 25px */
+  main > section:not(#p26):not(#p27) h2 { font-size: 2.8rem !important; line-height: 1.36 !important; letter-spacing: -0.02em !important; }
+  #p2 .walltop h2, #p6 .serieslead h2, #p7 .serieslead h2, #p8 .serieslead h2, #p9 .serieslead h2, #p20 h2, #p24 h2 { font-size: 2.5rem !important; }
+  main > section:not(#p26) .eyebrow, main > section:not(#p26) .num { font-size: 1.3rem !important; letter-spacing: .04em; }
+  /* 320px 封面署名列溢出 */
+  #p1 .cover .credit span { white-space: normal !important; }
+}
+/* 桌機：左右邊距統一 72px（5rem） */
+@media screen and (min-aspect-ratio:11/10){
+  #p2 > article.wall, #p6 > article, #p7 > article, #p8 > article, #p9 > article, #p10 > article, #p11 > article, #p14 > article, #p20 > article.wall, #p24 > article.qtr { padding-left:5rem !important; padding-right:5rem !important; }
+  main > section:not(#p26):not(#p27) h2 { line-height: 1.3 !important; letter-spacing: -0.02em !important; }
+}
+
+/* ===== Loop 2｜閱讀節奏：行長、段落間距、窄欄加寬 ===== */
+@media screen and (max-aspect-ratio:11/10){
+  /* 內文行高與段落間距 */
+  main > section:not(#p26) p, main > section:not(#p26) .foot, main > section:not(#p26) .fline { line-height: 1.75 !important; }
+  main > section:not(#p26) p + p { margin-top: 0.9em !important; }
+  /* 圖旁窄欄：縮小圖、加寬文字，讓一行接近 15 字 */
+  #p4 .duos > div { grid-template-columns: 104px minmax(0,1fr) !important; column-gap: 14px !important; }
+  #p16 .jobs > div { grid-template-columns: 92px minmax(0,1fr) !important; column-gap: 14px !important; }
+  #p19 .tr16 > * { grid-template-columns: 84px minmax(0,1fr) !important; column-gap: 14px !important; }
+  /* 引言（dek）與內文區隔 */
+  main .dek, main .nineline { font-size: 1.7rem !important; line-height: 1.7 !important; }
+  /* 註腳與內文拉開 */
+  main .foot { margin-top: 1.6rem !important; }
+}
+@media screen and (min-aspect-ratio:11/10){
+  main > section:not(#p26) p { line-height: 1.7 !important; }
+  /* 桌機過長行：限制內文寬度，目標一行 28–36 字 */
+  #p3 .nside p, #p3 .nside strong { max-width: 34em; }
+  #p17 .say p, #p17 .say strong { max-width: 34em; }
+  #p22 .foot, #p23 .foot { max-width: 40em; }
+}
+
+/* ===== Loop 3｜頁型版型：文字頁分區、圖表頁重點、系列頁引言、分隔頁節奏 ===== */
+/* 文字頁 p21：三個提問各自成區，用細線與留白分開 */
+#p21 .krow > div + div, #p21 .krow h3.edge { border-top: 1px solid #d9c8ba; }
+#p21 .krow h3 { color: var(--r); }
+#p21 .kbottom { border-top: 1px solid #d9c8ba; }
+/* 文字頁 p23（深底）：條件標題與說明分層 */
+#p23 .units > div { border-top: 1px solid rgba(255,255,255,.18); }
+#p23 .units h3 { color: #ffdfae; }
+/* 圖表頁 p3：結論句做成引言 */
+#p3 .nside h3 { padding-left: .7em; border-left: 4px solid var(--r); }
+#p3 .nside strong { display:block; border-top: 1px solid #d9c8ba; }
+/* 系列頁 p6–p9：標語做成引言 */
+.series .slogan { border-top: 1px solid #d9c8ba; padding-top: .8em; font-weight: 600; }
+
+@media screen and (max-aspect-ratio:11/10){
+  #p21 .krow { row-gap: 0 !important; }
+  #p21 .krow > div { padding-top: 18px !important; padding-bottom: 18px !important; }
+  #p21 .krow > div:first-child { padding-top: 4px !important; }
+  #p21 .krow > div + div { margin-top: 6px; }
+  #p21 p { font-size: 1.6rem !important; }
+  #p23 .units > div { padding-top: 20px !important; padding-bottom: 20px !important; }
+  #p3 .nside { margin-top: 26px !important; }
+  #p3 .nside strong { margin-top: 18px !important; padding-top: 16px !important; }
+  .series .slogan { margin-top: 18px !important; font-size: 1.75rem !important; line-height: 1.65 !important; }
+  /* 分隔頁 p5、p18：文字區上下節奏 */
+  #p5 .text, #p18 .text { margin-top: 6px; }
+}
+@media screen and (min-aspect-ratio:11/10){
+  #p21 .krow > div + div { border-top: 0; border-left: 1px solid #d9c8ba; padding-left: 44px !important; }
+  #p21 .krow { column-gap: 44px !important; }
+  #p23 .units > div { padding-top: 18px !important; padding-bottom: 18px !important; }
+  .series .slogan { font-size: 1.8rem !important; }
+  /* 桌機唯一小於 24px 的點擊目標 */
+  main button.n16 { min-height: 28px; display:inline-flex; align-items:center; }
+}
+
+/* Loop 3｜閱讀模式：首句加重，作為段落的引導句 */
+main .rd-lead { font-weight: 700; }
+#p23 .rd-lead, #p10 .rd-lead, #p11 .rd-lead { font-weight: 700; }
+/* 文字頁分區更明確 */
+@media screen and (max-aspect-ratio:11/10){
+  #p21 .krow > div + div, #p21 .krow h3.edge { border-top-width: 1px; }
+  #p21 .krow h3.edge { margin-top: 18px !important; padding-top: 18px !important; }
+  #p23 .units h3 { font-size: 1.85rem !important; }
+}
+
+/* ===== Loop 4｜美感與元件一致：註腳、引言、重點句、圖說、季表控制列 ===== */
+/* 註腳元件：統一上方細線、內距與行高，和內文分層 */
+main > section:not(#p26) .foot { border-top: 1px solid rgba(132,102,91,.28); padding-top: .9rem; line-height: 1.65 !important; }
+#p17 .foot, #p23 .foot { border-top-color: rgba(255,255,255,.2); }
+/* 引言元件：左側品牌紅線 */
+#p4 .takeaway { border-top: 0 !important; border-left: 4px solid var(--r); padding: .1em 0 .1em .8em !important; line-height: 1.55 !important; }
+#p16 .fline { border-left: 4px solid var(--r); padding-left: .8em; line-height: 1.55 !important; }
+/* 重點句：段落中的 strong 作為結論句 */
+#p22 .ninebody strong { line-height: 1.7 !important; }
+
+@media screen and (max-aspect-ratio:11/10){
+  /* 圖說：標題與說明拉開層級 */
+  #p12 figcaption b, #p12 .twins + * b { display:block; }
+  /* 季表：控制列與表格之間的節奏 */
+  #p24 .qphone { margin-top: 10px !important; }
+  #p24 .qscroll { margin-top: 12px !important; }
+  /* p20 眉標第二行不留孤字 */
+  #p20 .top { align-items: flex-start !important; }
+}
+@media screen and (min-aspect-ratio:11/10){
+  /* 桌機註腳行長 */
+  #p3 .foot { max-width: 62em; }
+}
+/* 數字強調：品牌紅（深底用暖金），字重 700，不改字級以免跳動 */
+main .rd-num { font-weight: 700; color: var(--r); white-space: nowrap; }
+#p5 .rd-num, #p23 .rd-num { color: #ffdfae; }
+#p22 .rd-num { color: #8f0614; }
+/* 引言再加強：字重與行高 */
+#p4 .takeaway, #p16 .fline { font-weight: 700 !important; }
+/* p13 說明區與上方圖格左緣對齊 */
+@media screen and (max-aspect-ratio:11/10){ #p13 .igReason { margin-left: 0 !important; padding-left: 0 !important; } }
+
+/* ===== Loop 5｜整體收斂：頁首節奏、故事頁段落、分隔頁、連結元件 ===== */
+@media screen and (max-aspect-ratio:11/10){
+  /* 頁首節奏：眉標到標題至少 20px */
+  #p12 h2, #p13 h2, #p17 h2, #p21 h2 { margin-top: 20px !important; }
+  #p20 .head15 h2, #p20 h2 { margin-top: 14px !important; }
+  /* 故事頁 p10、p11：段落之間拉開，收尾句作為引言 */
+  #p10 .words p + p, #p11 .words p + p { margin-top: 1.1em !important; }
+  #p10 .words strong, #p11 .words strong { display:block; margin-top: 1.4em !important; padding-top: .7em; border-top: 1px solid rgba(255,255,255,.22); }
+  /* 分隔頁 p5、p18：引言段與後續短句的層級 */
+  #p5 .lead, #p18 .text p:first-of-type { line-height: 1.7 !important; }
+  #p5 .pair > p + p { margin-top: 1.1em !important; }
+}
+@media screen and (min-aspect-ratio:11/10){
+  #p10 .words strong, #p11 .words strong { display:block; padding-top: .6em; border-top: 1px solid rgba(255,255,255,.22); }
+  #p13 h2, #p17 h2, #p21 h2 { margin-top: 18px !important; }
+}
+/* 文字連結元件：統一底線距離 */
+main > section:not(#p26) button.n16, main > section:not(#p26) button.Klink, main > section:not(#p26) .line16 button { text-underline-offset: 4px; }
+
+/* Loop 5 修正與補強 */
+@media screen and (max-aspect-ratio:11/10){
+  /* p12、p13 頁首間距回到全站節奏（約 26px），避免過鬆 */
+  #p12 h2, #p13 h2 { margin-top: 10px !important; }
+  /* p24 季表：眉標與標題拉開 */
+  #p24 .head15 { margin-top: 16px !important; }
+  /* p14 圖文頁：兩個說明區塊用細線分開，方便掃讀 */
+  #p14 .instext h3 + p + h3 { border-top: 1px solid #d9c8ba; padding-top: 16px !important; margin-top: 20px !important; }
+  /* 故事頁收尾句：暖金引言 */
+  #p10 .words strong, #p11 .words strong { color: #ffdfae; font-size: 1.8rem !important; line-height: 1.6 !important; }
+  /* 結尾頁 p25：三段文字的層級與間距 */
+  #p25 .mega { margin-top: 22px !important; }
+  #p25 .endline { margin-top: 26px !important; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.28); }
+  #p25 .by { line-height: 1.75 !important; }
+}
+@media screen and (min-aspect-ratio:11/10){
+  #p24 .head15 h2 { margin-top: 14px !important; }
+  /* 桌機註腳行長：約 36 字以內 */
+  #p3 .foot { max-width: 36em !important; }
+  #p10 .words strong, #p11 .words strong { color: #ffdfae; }
+  #p14 .instext h3 + p + h3 { border-top: 1px solid #d9c8ba; padding-top: 14px !important; }
+  #p25 .endline { padding-top: 18px; border-top: 1px solid rgba(255,255,255,.28); }
+}

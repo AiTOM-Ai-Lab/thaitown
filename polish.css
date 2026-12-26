@@ -1,0 +1,17 @@
+/* polish.css｜文字與標點優化（只在螢幕載入：media="screen"；列印維持 7539b27 原樣） */
+
+/* P-01｜IP Notice 旁的小箭頭：螢幕上不顯示，連結本身保留 */
+.tp-arrow { display: none !important; }
+
+/* P-02｜字級忽大忽小：原站 .walltop span、.reelgate span 的字級規則誤套到重排加上的 span，改為繼承所在文字的字級 */
+main span.rd-nw, main span.rd-lead, main span.rd-num { font-size: inherit !important; letter-spacing: inherit !important; }
+
+/* P-03｜標點間距：相鄰全形標點（」。 」。 ？」）在 WebKit／Safari 不壓縮，出現半字寬空隙；
+   啟用 halt（相鄰標點半形化）讓「」與前後標點間距自然。只在螢幕生效。 */
+main, main * { font-feature-settings: "halt" 1; }
+
+/* P-04｜詞不被拆行 */
+.tp-keep { white-space: nowrap; }
+
+/* P-05｜？」（問號後接閉括號）halt 不會壓縮，改以負邊界收掉半字寬空隙 */
+.tp-trim { margin-right: -0.5em; }
